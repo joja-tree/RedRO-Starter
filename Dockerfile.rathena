@@ -7,7 +7,7 @@ RUN git init && git fetch --depth=1 https://github.com/rathena/rathena.git "$RAT
 
 FROM source AS build
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential cmake libmariadb-dev zlib1g-dev \
+    && apt-get install -y --no-install-recommends build-essential cmake libmariadb-dev-compat zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN cmake -S /rathena -B /tmp/build -DPACKETVER=20211103 \
     && cmake --build /tmp/build --parallel 2 --target login-server char-server map-server

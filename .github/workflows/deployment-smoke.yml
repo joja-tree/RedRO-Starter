@@ -17,7 +17,7 @@ jobs:
     env:
       REDRO_ASSETS: /tmp/redro-no-assets
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Prepare ephemeral Compose configuration
         run: |
