@@ -56,7 +56,7 @@ RUN apt-get update -y -qq && apt-get install -y -qq build-essential && rm -rf /v
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --global npm@10.9.4 && npm install
+RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install --no-audit --no-fund
 
 COPY . .
 
