@@ -83,9 +83,24 @@ services:
     restart: unless-stopped
     volumes:
       - ./starter/Config.local.js:/robrowser/Config.local.js:ro
-      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/data.grf:/app/resources/data.grf:ro
-      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/rdata.grf:/app/resources/rdata.grf:ro
-      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/DATA.INI:/app/resources/DATA.INI:ro
+      - type: bind
+        source: ${REDRO_ASSETS:?Set REDRO_ASSETS}/data.grf
+        target: /app/resources/data.grf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${REDRO_ASSETS:?Set REDRO_ASSETS}/rdata.grf
+        target: /app/resources/rdata.grf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${REDRO_ASSETS:?Set REDRO_ASSETS}/DATA.INI
+        target: /app/resources/DATA.INI
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       map:
         condition: service_healthy

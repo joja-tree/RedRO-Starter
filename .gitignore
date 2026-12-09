@@ -31,3 +31,4 @@ Config.local.js
 # Custom overrides
 /custom/*
 !/custom/README.md
+/.env

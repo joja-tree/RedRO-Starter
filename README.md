@@ -1,6 +1,35 @@
 # RedRO Docker Starter
 
-See [Start here](./START-HERE.md) for the public Docker Compose download.
+## Quick deployment with Docker Compose
+
+[Download the ZIP](https://github.com/joja-tree/RedRO-Starter/archive/refs/heads/main.zip)
+and extract it. Install Docker with the Compose plugin, and put your own compatible
+`data.grf`, `rdata.grf`, and `DATA.INI` in a directory outside the checkout.
+From the extracted directory:
+
+```bash
+bash start.sh "/absolute/path/to/client-assets"
+```
+
+This uses [compose.yaml](./compose.yaml) to build the browser, rAthena game
+servers, and MariaDB images locally and start the stack with a fresh database.
+To run the Compose steps yourself:
+
+```bash
+export REDRO_ASSETS="/absolute/path/to/client-assets"
+bash start.sh --prepare "$REDRO_ASSETS"
+docker compose build db login browser
+docker compose up -d --no-build --wait --wait-timeout 240
+docker compose ps
+```
+
+Open [the game client](http://localhost:3338/api.html?app=ONLINE). To create a
+test account, sign in with a username ending in `_M` or `_F`, then sign in again
+without the suffix. Only the local browser port is published.
+
+With `REDRO_ASSETS` still set, use `docker compose logs --tail=100` to check
+startup and `docker compose down` to stop the stack without deleting the database.
+See [Start here](./START-HERE.md) for remote testing and asset requirements.
 
 ---
 
