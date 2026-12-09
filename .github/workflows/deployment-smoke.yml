@@ -1,0 +1,61 @@
+name: Deployment smoke test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      REDRO_ASSETS: /tmp/redro-no-assets
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare ephemeral Compose configuration
+        run: |
+          mkdir -p "$REDRO_ASSETS"
+          # These placeholders satisfy setup validation only. The browser
+          # service is not started or given these files as game assets.
+          touch "$REDRO_ASSETS"/{data.grf,rdata.grf,DATA.INI}
+          bash start.sh --prepare "$REDRO_ASSETS"
+          docker compose config --quiet
+
+      - name: Build the database, game, and browser images
+        run: docker compose build db login browser
+
+      - name: Verify the browser image contains its entry point
+        run: |
+          docker run --rm --entrypoint node redro-starter-browser:local \
+            -e 'require("node:fs").accessSync("/robrowser/api.html")'
+
+      - name: Start the database and rAthena services
+        run: docker compose up -d --no-build --wait --wait-timeout 240 db login char map
+
+      - name: Verify the fresh game database
+        run: |
+          docker compose exec -T db sh -eu -c '
+            export MYSQL_PWD="$MARIADB_PASSWORD"
+            test "$(mariadb -h 127.0.0.1 -u "$MARIADB_USER" "$MARIADB_DATABASE" -Nse \
+              "SELECT COUNT(*) FROM \`login\` WHERE account_id = 1 AND sex = CHAR(83)")" = 1
+            test "$(mariadb -h 127.0.0.1 -u "$MARIADB_USER" "$MARIADB_DATABASE" -Nse \
+              "SELECT COUNT(*) FROM \`char\`")" = 0
+          '
+
+      - name: Show service status on failure
+        if: failure()
+        run: docker compose ps -a
+
+      - name: Remove the test stack
+        if: always()
+        run: |
+          if [[ -f .env ]]; then
+            docker compose down -v --remove-orphans
+          fi

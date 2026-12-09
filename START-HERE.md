@@ -29,6 +29,18 @@ Run the same command with `down` instead of `logs --tail=100` to stop the stack.
 The database persists in a Docker volume; keep the generated `.env` with this
 installation and do not remove the volume if you want to keep progress.
 
+## Deployment checks
+
+The [Deployment smoke test](https://github.com/joja-tree/RedRO-Starter/actions/workflows/deployment-smoke.yml)
+builds all three images, checks the browser entry point, and starts MariaDB
+and the rAthena services against a fresh database on pull requests, pushes to
+`main`, and version tags. It does not publish images or require game assets.
+
+Before using a release, repeat the gameplay check in step 4 on a private test
+machine with your own compatible assets. Register a disposable test account,
+enter a map, make a change, and reconnect to confirm it persisted. The public
+workflow does not test asset loading, WebSocket login, or in-game behavior.
+
 The included browser source is based on
 [roBrowserLegacy](https://github.com/MrAntares/roBrowserLegacy), under GPLv3.
 The Dockerfile fetches the pinned [rAthena source](https://github.com/rathena/rathena)
