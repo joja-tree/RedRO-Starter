@@ -1,0 +1,29 @@
+FROM debian:trixie-slim AS source
+ARG RATHENA_COMMIT=dd073ca4720b90e4eaf90fd5788eb7676f1b9146
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
+WORKDIR /rathena
+RUN git init && git fetch --depth=1 https://github.com/rathena/rathena.git "$RATHENA_COMMIT" \
+    && git checkout --detach FETCH_HEAD && rm -rf .git
+
+FROM source AS build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential cmake libmariadb-dev zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN cmake -S /rathena -B /tmp/build -DPACKETVER=20211103 \
+    && cmake --build /tmp/build --parallel 2 --target login-server char-server map-server
+
+FROM mariadb:11.8 AS database
+COPY --from=source /rathena/sql-files/main.sql /docker-entrypoint-initdb.d/10-main.sql
+COPY --from=source /rathena/sql-files/logs.sql /docker-entrypoint-initdb.d/20-logs.sql
+COPY starter/init-db.sh /docker-entrypoint-initdb.d/30-interserver.sh
+
+FROM debian:trixie-slim AS game
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libmariadb3 libstdc++6 zlib1g \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --user-group rathena
+WORKDIR /rathena
+COPY --chown=rathena:rathena --from=build /rathena /rathena
+COPY starter/start-game.sh /usr/local/lib/redro-start-game.sh
+USER rathena
+ENTRYPOINT ["bash", "/usr/local/lib/redro-start-game.sh"]

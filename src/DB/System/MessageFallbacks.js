@@ -1,0 +1,33 @@
+// English UI fallbacks for message IDs absent from older client tables.
+// Loaded translations take precedence. Unknown IDs remain diagnosable.
+export default {
+	3589: 'Delete All',
+	3590: 'Delete all mail?',
+	3592: 'Retrieve All',
+	3594: 'Retrieve all mail attachments?',
+	3614: 'POW: Power',
+	3615: 'STA: Stamina',
+	3616: 'WIS: Wisdom',
+	3617: 'SPL: Spell',
+	3618: 'CON: Concentration',
+	3619: 'CRT: Creative',
+	3620: 'P.ATK: Physical Attack',
+	3621: 'S.MATK: Spell Magic Attack',
+	3622: 'RES: Physical Resistance',
+	3623: 'MRES: Magic Resistance',
+	3624: 'H.PLUS: Healing Effectiveness',
+	3625: 'C.RATE: Critical Damage',
+	3626: 'Trait Points',
+	3644: 'This item exceeds the maximum allowed refine level.',
+	3646: 'This item contains a card or a socket enchantment.',
+	3724: 'Success chance: %d%',
+	3823: 'Proceed with grade enchantment?',
+	3827: 'Reputation',
+	3829: 'All',
+	3831: 'The blessing selection has been reset.',
+	3847: 'Reform',
+	3854: 'Required materials',
+	3855: 'Check the selected item and required materials before reforming.',
+	3856: 'No eligible items are available for reforming.',
+	3976: 'Uses %d blessing items per step.'
+};

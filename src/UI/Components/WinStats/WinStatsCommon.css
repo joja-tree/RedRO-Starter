@@ -1,0 +1,53 @@
+/* Panel art also contains localized labels. Render both in source so missing
+ * or Korean GRF skins cannot leave the Status window blank or unreadable. */
+#WinStats .panel,
+#WinStats .common_stats,
+#WinStats .traits_panel {
+	background: linear-gradient(#fff, #eee);
+	color: #222;
+	box-shadow: inset 0 0 0 1px #aaa;
+}
+
+#WinStats .stat-labels {
+	position: absolute;
+	top: 23px;
+	font: 10px/16px Arial, sans-serif;
+	text-align: left;
+	pointer-events: none;
+}
+
+#WinStats .stat-labels div {
+	height: 16px;
+}
+
+#WinStats .base-labels,
+#WinStats .trait-base-labels {
+	left: 5px;
+}
+
+#WinStats .attack-labels,
+#WinStats .trait-attack-labels {
+	left: 108px;
+}
+
+#WinStats .defense-labels,
+#WinStats .trait-defense-labels {
+	left: 196px;
+}
+
+#WinStats .traits_panel .stat-labels {
+	top: 4px;
+}
+
+#WinStats .t_column1 .trait_point {
+	position: static;
+}
+
+/* The expanded panel begins below the base stats and Traits toggle. */
+#WinStats .traits_component {
+	top: 140px;
+}
+
+#WinStats .traits_panel {
+	background-position: 0 0;
+}

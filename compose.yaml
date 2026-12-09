@@ -1,0 +1,94 @@
+name: redro-starter
+
+x-rathena: &rathena
+  image: redro-starter-game:local
+  network_mode: service:db
+  restart: unless-stopped
+  environment:
+    REDRO_DB_PASSWORD: ${REDRO_DB_PASSWORD:?Run bash start.sh first}
+    REDRO_INTERSERVER_PASSWORD: ${REDRO_INTERSERVER_PASSWORD:?Run bash start.sh first}
+
+services:
+  db:
+    image: redro-starter-db:local
+    build:
+      context: .
+      dockerfile: Dockerfile.rathena
+      target: database
+    command: ["--bind-address=127.0.0.1"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3338:3338"
+    environment:
+      MARIADB_DATABASE: ragnarok
+      MARIADB_USER: ragnarok
+      MARIADB_PASSWORD: ${REDRO_DB_PASSWORD:?Run bash start.sh first}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      REDRO_INTERSERVER_PASSWORD: ${REDRO_INTERSERVER_PASSWORD:?Run bash start.sh first}
+    volumes:
+      - game-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  login:
+    <<: *rathena
+    build:
+      context: .
+      dockerfile: Dockerfile.rathena
+      target: game
+    command: ["login"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6900"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  char:
+    <<: *rathena
+    command: ["char"]
+    depends_on:
+      login:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6121"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  map:
+    <<: *rathena
+    command: ["map"]
+    depends_on:
+      char:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5121"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  browser:
+    image: redro-starter-browser:local
+    build:
+      context: .
+      dockerfile: Dockerfile.remoteclient
+      target: slim
+    network_mode: service:db
+    restart: unless-stopped
+    volumes:
+      - ./starter/Config.local.js:/robrowser/Config.local.js:ro
+      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/data.grf:/app/resources/data.grf:ro
+      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/rdata.grf:/app/resources/rdata.grf:ro
+      - ${REDRO_ASSETS:?Set REDRO_ASSETS}/DATA.INI:/app/resources/DATA.INI:ro
+    depends_on:
+      map:
+        condition: service_healthy
+
+volumes:
+  game-db:
